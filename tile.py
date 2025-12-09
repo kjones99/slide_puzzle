@@ -17,6 +17,7 @@ class Tile(pygame.sprite.Sprite):
 
     def mouse_over(self, mouse_x, mouse_y):
         return (mouse_y >= self.rect.y and mouse_y <= self.rect.y + TILE_SIZE and mouse_x >= self.rect.x and mouse_x <= self.rect.x + TILE_SIZE)
+    
 
     def update(self):
         self.rect.x = self.x * TILE_SIZE

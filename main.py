@@ -20,7 +20,7 @@ class Game:
         self.object_group = pygame.sprite.Group()
         #create a 2d array which represents a completed game board
         self.completed_board = self.create_winning_board()
-        #use the shuffle_board method to create a starting game state
+        #use the shuffle_board method to get a starting board state
         self.game_board = self.shuffle_board()
         #self.create_borders()
         self.create_tiles()
@@ -33,8 +33,27 @@ class Game:
     def shuffle_board(self):
         #flatten the game board 
         flattened_board = [item for sublist in self.completed_board for item in sublist]
-        random.shuffle(flattened_board)
 
+        #shuffle the flattened board and then check if it is solvable or not.  If it isnt then reshuffle the board
+        unsolvable = True
+        while unsolvable:
+            random.shuffle(flattened_board)
+            inversions = 0
+            blank_height = 0
+            for i in range(len(flattened_board)):
+                if int(flattened_board[i]) == BOARD_SIZE ** 2:
+                    blank_height = (i // BOARD_SIZE) + 1
+                    continue
+                for j in range(i+1, len(flattened_board)):
+                    if int(flattened_board[j]) == BOARD_SIZE ** 2:
+                        continue
+                    elif int(flattened_board[i]) > int(flattened_board[j]):
+                        inversions += 1
+            if BOARD_SIZE % 2 == 0 and blank_height % 2 == inversions % 2:
+                unsolvable = False
+            elif BOARD_SIZE % 2 == 1 and inversions % 2 == 0:
+                unsolvable = False
+            
         #rebuild this shuffled list into a 2d list and return it
         shuffled_board = []
         for i in range(BOARD_SIZE):
@@ -42,7 +61,6 @@ class Game:
         return shuffled_board
     
     def create_tiles(self):
-        print(self.game_board)
         #loop through the shuffled board state and create tile objects with the corresponding number passed in as text
         self.tile_list = []
         for row in range(len(self.game_board)):
@@ -58,14 +76,12 @@ class Game:
         x1 = clicked_object.x
         y1 = clicked_object.y
         for object in self.object_group:
-            if (object.text == 'empty') and ((abs(x1 - object.x) == 1) ^ (abs(y1 - object.y) == 1)):
-                self.game_board[y1][x1], self.game_board[object.y][object.x] = (BOARD_SIZE ** 2), clicked_object.text
+            if (object.text == 'empty') and (((abs(x1 - object.x) == 1) and y1 == object.y) ^ ((abs(y1 - object.y) == 1) and x1 == object.x)):
+                self.game_board[y1][x1], self.game_board[object.y][object.x] = str(BOARD_SIZE ** 2), clicked_object.text
                 clicked_object.x, clicked_object.y = object.x, object.y
                 object.x, object.y = x1, y1 
 
-            
-
-
+    
     def run(self):
         #Game loop
         self.running = True
@@ -88,8 +104,6 @@ class Game:
 
     #event checking
     def events(self):
-        print(self.game_board)
-        print(self.completed_board)
         if self.game_board == self.completed_board:
             print("YOU WIN!!! AWESOME SHOW GREAT JOB!!")
             pygame.quit()
